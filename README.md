@@ -7,6 +7,8 @@ Sensor hub, using a RP2350 microcontroller to read the sensor and expose it via 
 
 See [`docs/diagrams/wiring.tex`](docs/diagrams/wiring.tex).
 
+![docs/diagrams/wiring.png](docs/diagrams/wiring.png)
+
 ## Build
 
 ```sh
