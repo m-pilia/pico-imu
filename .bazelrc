@@ -1,0 +1,31 @@
+common --enable_bzlmod
+common --check_direct_dependencies=off
+common --incompatible_strict_action_env
+
+build --copt=-O2
+build --cxxopt=-Wall
+build --cxxopt=-Wextra
+build --cxxopt=--pedantic
+build --cxxopt=-fno-exceptions
+build --cxxopt=-fno-rtti
+build --cxxopt=-std=c++23
+build --cxxopt=-fdiagnostics-color=always
+
+build:dbg --copt=-O0
+build:dbg --copt=-g3
+
+build --extra_toolchains=@pico-sdk//bazel/toolchain:linux-x86_64-rp2350
+
+build:rp2350 --platforms=@pico-sdk//bazel/platform:rp2350
+build:rp2350 --@pico-sdk//bazel/config:PICO_BOARD=pico2
+build:rp2350 --@pico-sdk//bazel/config:PICO_TINYUSB_CONFIG=//src/usb:tusb_config
+build:rp2350 --aspects @pico-sdk//tools:uf2_aspect.bzl%pico_uf2_aspect
+build:rp2350 --output_groups=+pico_uf2_files
+build:rp2350 --linkopt=-Wl,--print-memory-usage
+
+test --test_output=errors
+
+# Suppress warnings from third party code
+build --output_filter='^//'
+
+try-import .bazelrc.user

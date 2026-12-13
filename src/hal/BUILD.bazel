@@ -1,0 +1,14 @@
+load("@rules_cc//cc:defs.bzl", "cc_library")
+
+cc_library(
+    name = "pico_i2c_bus",
+    srcs = ["pico_i2c_bus.cpp"],
+    hdrs = ["pico_i2c_bus.h"],
+    visibility = ["//visibility:public"],
+    deps = [
+        "//src/imu:i2c_bus",
+        "@pico-sdk//src/rp2_common/hardware_gpio",
+        "@pico-sdk//src/rp2_common/hardware_i2c",
+        "@pico-sdk//src/common/pico_time",
+    ],
+)

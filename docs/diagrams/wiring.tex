@@ -1,0 +1,83 @@
+\documentclass[border=10pt]{standalone}
+\usepackage{tikz}
+\usetikzlibrary{decorations.pathreplacing}
+\begin{document}
+\begin{tikzpicture}[
+  font=\footnotesize,
+  wire/.style={line width=1.2pt},
+  power/.style={wire, red!80!black},
+  ground/.style={wire, black},
+  i2c/.style={wire, blue!70!black},
+  irq/.style={wire, orange!90!black},
+  uart/.style={wire, gray, dashed},
+  pin/.style={draw, fill=white, minimum size=4pt, inner sep=0pt},
+]
+  % Row pitch. Pico pins are ordered to line up with the breakout header, so
+  % every wire is a straight line.
+  \def\dy{0.6}
+  \def\picoright{3.6}
+  \def\bobleft{8.4}
+  \def\bobright{10.2}
+
+  % Raspberry Pi Pico 2
+  \draw[thick, rounded corners=3pt] (0,0.45) rectangle (\picoright,-11*\dy-0.45);
+  \node[anchor=south, font=\small\bfseries] at (\picoright/2,0.45) {Raspberry Pi Pico 2};
+  \foreach \row/\num/\name in {
+      0/36/3V3(OUT),
+      1/38/GND,
+      2/7/GP5 (I2C0 SCL),
+      3/6/GP4 (I2C0 SDA),
+      6/8/GND,
+      7/9/GP6,
+      9/1/GP0 (UART0 TX),
+      10/2/GP1 (UART0 RX),
+      11/3/GND} {
+    \node[anchor=east] at (\picoright-0.15,-\row*\dy) {\textbf{\num}\quad\name};
+    \node[pin] (pico\num) at (\picoright,-\row*\dy) {};
+  }
+
+  % MPU6050 breakout, header pins in board order
+  \draw[thick, rounded corners=3pt] (\bobleft,0.45) rectangle (\bobright,-7*\dy-0.45);
+  \node[anchor=south, font=\small\bfseries, align=center] at ({(\bobleft+\bobright)/2},0.45)
+    {MPU6050 breakout\\[-1pt]\normalfont\footnotesize(GY-521)};
+  \foreach \row/\name in {0/VCC, 1/GND, 2/SCL, 3/SDA, 4/XDA, 5/XCL, 6/AD0, 7/INT} {
+    \node[anchor=west] at (\bobleft+0.15,-\row*\dy) {\name};
+    \node[pin] (bob\name) at (\bobleft,-\row*\dy) {};
+  }
+
+  % Wires
+  \draw[power]  (pico36) -- (bobVCC);
+  \draw[ground] (pico38) -- (bobGND);
+  \draw[i2c]    (pico7)  -- (bobSCL);
+  \draw[i2c]    (pico6)  -- (bobSDA);
+  \draw[ground] (pico8)  -- node[above, black] {address \texttt{0x68}} (bobAD0);
+  \draw[irq]    (pico9)  -- node[above, black] {data ready, rising edge} (\bobleft-1.3,-7*\dy);
+  \draw[irq]    (\bobleft-0.7,-7*\dy) -- (bobINT);
+  \draw[thick, fill=white] (\bobleft-1.3,-7*\dy-0.1) rectangle (\bobleft-0.7,-7*\dy+0.1);
+  \node[below] at (\bobleft-1.0,-7*\dy-0.1) {$470\,\Omega$};
+
+  \foreach \name in {XDA, XCL} {
+    \draw[gray] (bob\name.west) -- ++(-0.5,0) node[left] {n.c.};
+  }
+
+  % Optional debug UART
+  \foreach \num/\peer in {1/RX, 2/TX, 3/GND} {
+    \draw[uart] (pico\num) -- ++(1.1,0) node[right, black] {adapter \peer};
+  }
+  \draw[decorate, decoration={brace, amplitude=5pt}]
+    (\picoright+2.95,-9*\dy+0.15) -- (\picoright+2.95,-11*\dy-0.15)
+    node[midway, right=7pt, align=left] {optional debug UART\\115200 8N1};
+
+  % Legend
+  \coordinate (legend) at (0.2,-11*\dy-1.1);
+  \foreach \style/\label in {
+      power/3.3\,V,
+      ground/ground,
+      i2c/I\textsuperscript{2}C,
+      irq/interrupt,
+      uart/debug UART} {
+    \draw[\style] (legend) -- ++(0.6,0) node[right, black] (label) {\label};
+    \coordinate (legend) at ([xshift=0.5cm]label.east);
+  }
+\end{tikzpicture}
+\end{document}

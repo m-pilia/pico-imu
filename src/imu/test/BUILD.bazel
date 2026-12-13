@@ -1,0 +1,20 @@
+load("@rules_cc//cc:defs.bzl", "cc_library", "cc_test")
+
+cc_library(
+    name = "fake_i2c_bus",
+    testonly = True,
+    hdrs = ["fake_i2c_bus.h"],
+    deps = ["//src/imu:i2c_bus"],
+)
+
+cc_test(
+    name = "mpu6050_test",
+    srcs = ["mpu6050_test.cpp"],
+    deps = [
+        "@googletest//:gtest",
+        "@googletest//:gtest_main",
+        "//src/imu:mpu6050",
+        ":fake_i2c_bus",
+    ],
+    target_compatible_with = ["@pico-sdk//bazel/constraint:host"],
+)

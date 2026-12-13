@@ -1,0 +1,15 @@
+load("@rules_cc//cc:defs.bzl", "cc_library")
+
+cc_library(
+    name = "i2c_bus",
+    hdrs = ["i2c_bus.h"],
+    visibility = ["//visibility:public"],
+)
+
+cc_library(
+    name = "mpu6050",
+    srcs = ["mpu6050.cpp"],
+    hdrs = ["mpu6050.h"],
+    visibility = ["//visibility:public"],
+    deps = [":i2c_bus"],
+)

@@ -1,0 +1,42 @@
+load("@rules_cc//cc:defs.bzl", "cc_library")
+
+cc_library(
+    name = "tusb_config",
+    hdrs = ["tusb_config.h"],
+    includes = ["."],
+    visibility = ["//visibility:public"],
+)
+
+cc_library(
+    name = "hid_sensor_descriptor",
+    hdrs = ["hid_sensor_descriptor.h"],
+    visibility = ["//visibility:public"],
+)
+
+cc_library(
+    name = "sensor_hub",
+    srcs = ["sensor_hub.cpp"],
+    hdrs = ["sensor_hub.h"],
+    visibility = ["//visibility:public"],
+    deps = [
+        ":hid_sensor_descriptor",
+        "//src/imu:mpu6050",
+    ],
+)
+
+cc_library(
+    name = "usb_descriptors",
+    srcs = ["usb_descriptors.cpp"],
+    hdrs = ["usb_descriptors.h"],
+    # Only TinyUSB references the descriptor callbacks, so force the object
+    # into the link rather than letting the archive member be dropped.
+    alwayslink = True,
+    visibility = ["//visibility:public"],
+    deps = [
+        ":hid_sensor_descriptor",
+        ":sensor_hub",
+        "@pico-sdk//bazel/config:PICO_TINYUSB_LIB",
+        "@pico-sdk//src/rp2_common/pico_unique_id",
+        "@pico-sdk//src/rp2_common/tinyusb:tinyusb_port",
+    ],
+)

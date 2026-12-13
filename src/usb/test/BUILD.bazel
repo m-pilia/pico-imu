@@ -1,0 +1,14 @@
+load("@rules_cc//cc:defs.bzl", "cc_test")
+
+cc_test(
+    name = "sensor_hub_test",
+    srcs = ["sensor_hub_test.cpp"],
+    deps = [
+        "@googletest//:gtest",
+        "@googletest//:gtest_main",
+        "//src/imu:mpu6050",
+        "//src/usb:hid_sensor_descriptor",
+        "//src/usb:sensor_hub",
+    ],
+    target_compatible_with = ["@pico-sdk//bazel/constraint:host"],
+)
